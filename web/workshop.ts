@@ -400,14 +400,16 @@ $('share').onclick = async () => {
   try { await navigator.clipboard.writeText(link); say(`Link copied (${link.length} characters).`); } catch { say('Link is in the address bar.'); }
 };
 // The project file (web/projectfile.ts): the brains, seed, Rules, map and version histories in one file.
+/** The project file's own line: the status line is the match's, and its next frame writes over any message. */
+const projNote = (text: string, err = false): void => { const n = $('projnote'); n.textContent = text; n.classList.toggle('err', err); };
 $('export').onclick = () => {
   try {
     const all = readAllVersions(localStorage), file = buildProjectFile({ brains: boxes.map((b) => b.value), seed: seedBox.value, rules: rulesBox.value, worldKind, mapText, versions: all, generator: GENERATOR_VERSION });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([formatProjectFile(file)], { type: 'application/json' })); a.download = 'antwar-project.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    say(`Project exported: ${file.brains.length} brains and ${Object.values(file.versions).reduce((n, l) => n + l.length, 0)} saved versions.`);
-  } catch (e) { say(`Cannot export: ${e instanceof Error ? e.message : String(e)}.`, true); }
+    projNote(`Project exported: ${file.brains.length} brains and ${Object.values(file.versions).reduce((n, l) => n + l.length, 0)} saved versions.`);
+  } catch (e) { projNote(`Cannot export: ${e instanceof Error ? e.message : String(e)}.`, true); }
 };
 $('import').onclick = () => $('projfile').click();
 /** Opens a project file: the editors, seed, Rules and map become the file's; the brains replaced are kept as versions; the file's histories are merged in. */
@@ -418,12 +420,12 @@ function openProject(p: ProjectFile): void {
   p.brains.forEach((t, c) => { boxes[c].value = t; });
   seedBox.value = String(p.seed); rulesBox.value = p.rules; mapText = p.world.map; worldKind = p.world.kind; exWorld.value = worldKind; expect = null;
   save(); versions.forEach((v) => v.refresh()); syncPanels(); start();
-  say(`Project opened: ${p.brains.length} brains, ${added} saved versions added.` + (p.generator !== undefined && p.generator !== GENERATOR_VERSION ? ' Made with another world generator: the contest world of the seed may differ.' : ''), p.generator !== undefined && p.generator !== GENERATOR_VERSION);
+  projNote(`Project opened: ${p.brains.length} brains, ${added} saved versions added.` + (p.generator !== undefined && p.generator !== GENERATOR_VERSION ? ' Made with another world generator: the contest world of the seed may differ.' : ''), p.generator !== undefined && p.generator !== GENERATOR_VERSION);
 }
 ($('projfile') as HTMLInputElement).onchange = async (ev) => {
   const input = ev.target as HTMLInputElement, f = input.files?.[0];
   if (!f) return;
-  try { openProject(parseProjectFile(await f.text())); } catch (e) { say(`Cannot open ${f.name}: ${e instanceof Error ? e.message : String(e)}.`, true); }
+  try { openProject(parseProjectFile(await f.text())); } catch (e) { projNote(`Cannot open ${f.name}: ${e instanceof Error ? e.message : String(e)}.`, true); }
   input.value = '';
 };
 addEventListener('hashchange', () => { void fromHash().then((ok) => { if (ok) start(); }); });

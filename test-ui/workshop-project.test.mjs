@@ -32,7 +32,7 @@ test('Export project: the whole project in one file, the old histories included'
     assert.deepEqual(f.world, { kind: 'fair3', map: F.mapText }); assert.equal(f.generator, undefined, 'a stored map names no generator');
     assert.deepEqual(f.versions.A[0], F.versions.A[0], 'the saved history comes along (the page adds its own run versions after it)'); assert.deepEqual(f.versions.C[0], F.versions.C[0]);
     const n = Object.values(f.versions).reduce((a, l) => a + l.length, 0);
-    assert.equal(p.$('status').textContent, `Project exported: 3 brains and ${n} saved versions.`); assert.ok(!p.$('status').classList.contains('err'));
+    assert.equal(p.$('projnote').textContent, `Project exported: 3 brains and ${n} saved versions.`); assert.ok(!p.$('projnote').classList.contains('err'));
     assert.equal(p.$('export').closest('.row') !== null, true);
   });
 });
@@ -49,7 +49,7 @@ test('Export project: the editors as they are now; the contest world names its g
 test('Export project: says why it cannot (a seed that is not a number)', () => keep({}, async (p) => {
   p.$('seed').value = 'abc'; let offered = false; p.w.URL.createObjectURL = () => { offered = true; return ''; };
   p.$('export').click(); assert.equal(offered, false);
-  assert.match(p.$('status').textContent, /^Cannot export: the seed must be a whole number/); assert.ok(p.$('status').classList.contains('err'));
+  assert.match(p.$('projnote').textContent, /^Cannot export: the seed must be a whole number/); assert.ok(p.$('projnote').classList.contains('err'));
 }));
 
 test('Import project: the editors, seed, Rules and map become the file\'s; the brains replaced are kept; histories are merged', async () => {
@@ -61,7 +61,9 @@ test('Import project: the editors, seed, Rules and map become the file\'s; the b
     await open(p, 'antwar-project.json', file);
     assert.equal(p.editors(), 3); assert.deepEqual([p.$('ba').value, p.$('bb').value, p.$('b2').value], F.texts);
     assert.deepEqual([p.$('seed').value, p.$('rules').value, p.$('exworld').value], ['9', 'altorder', 'fair3']);
-    assert.match(p.$('status').textContent, /^Project opened: 3 brains, \d+ saved versions added\.$/); assert.ok(!p.$('status').classList.contains('err'));
+    assert.match(p.$('projnote').textContent, /^Project opened: 3 brains, \d+ saved versions added\.$/); assert.ok(!p.$('projnote').classList.contains('err'));
+    await p.wait(() => /^Round 0 \| A 0 \(91 ants\) \| B 0/.test(p.$('status').textContent) || /^Round 0/.test(p.$('status').textContent)); await sleep(100);
+    assert.match(p.$('projnote').textContent, /^Project opened/, 'the match writes its status elsewhere: the notice stays');
     const init = p.sent('init').at(-1); assert.equal(init.mapText, F.mapText); assert.deepEqual([...init.brains], F.texts); // (an array of the page's realm: spread it) assert.equal(init.seed, 9); assert.equal(init.rules, 'altorder');
     const saved = p.stored(KEYS.workshop); assert.deepEqual([saved.a, saved.b, saved.more, saved.rules, saved.world.kind], [F.texts[0], F.texts[1], [F.texts[2]], 'altorder', 'fair3']);
     const v = p.stored(VERSIONS);
@@ -84,7 +86,7 @@ test('Import project: a bad file is refused with the reason, and nothing changes
   p.set(p.$('ba'), 'untouched', 'input'); const before = p.$('seed').value;
   for (const [text, re] of [['not json', /not JSON/], ['{"format":"antwar-project","version":9}', /made by a newer version of antwar/], [JSON.stringify({ format: 'antwar-project', version: 1, seed: 1, rules: 'nope', brains: ['a', 'b'], world: { kind: '', map: '' } }), /rules: one of/]]) {
     await open(p, 'bad.json', text);
-    assert.match(p.$('status').textContent, new RegExp(`^Cannot open bad\\.json: ${re.source}`)); assert.ok(p.$('status').classList.contains('err'));
+    assert.match(p.$('projnote').textContent, new RegExp(`^Cannot open bad\\.json: ${re.source}`)); assert.ok(p.$('projnote').classList.contains('err'));
     assert.equal(p.$('ba').value, 'untouched'); assert.equal(p.editors(), 2); assert.equal(p.$('seed').value, before);
   }
 }));
@@ -94,7 +96,7 @@ test('Import project: a contest world made by another generator is flagged', asy
   await keep({}, async (p) => {
     const file = JSON.stringify({ format: 'antwar-project', version: 1, seed: 5, rules: 'classic', generator: gen.GENERATOR_VERSION + 1, brains: [t.personality(t.DEFAULTS.trail), t.personality(t.DEFAULTS.forager)], world: { kind: '', map: '' }, versions: {} });
     await open(p, 'old.json', file);
-    assert.match(p.$('status').textContent, /Made with another world generator/); assert.ok(p.$('status').classList.contains('err'));
+    assert.match(p.$('projnote').textContent, /Made with another world generator/); assert.ok(p.$('projnote').classList.contains('err'));
     assert.equal(p.$('seed').value, '5'); assert.equal(p.$('exworld').value, '');
   });
 });
