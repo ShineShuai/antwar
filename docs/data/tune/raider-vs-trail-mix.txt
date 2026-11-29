@@ -1,0 +1,17 @@
+raider.brain tuned against trail.brain: 20 fresh mirrored worlds a step, both colours, 100000 rounds, rules classic; climbing margin, a move needs z >= 2, at most 3 steps
+
+step 1 (worlds 1..20): brain scores -0.492
+  move                             score    gain    +-95%   z
+  curiosity focused -> steady      -0.572  -0.080  0.122  -1.29
+  boldness bold -> indifferent     -0.447  +0.045  0.168  0.53
+  boldness bold -> fierce          -0.688  -0.196  0.121  -3.19
+  sociability follower -> loner    -0.843  -0.351  0.119  -5.76
+  sociability follower -> devoted  -0.728  -0.235  0.114  -4.06
+  mix 100/0/0 -> 90/10/0           -0.548  -0.056  0.139  -0.79
+  mix 100/0/0 -> 90/0/10           -0.531  -0.038  0.101  -0.75
+  no move has a clear gain: the brain is at a (local) optimum at this noise level
+
+The climb stopped: no move has a clear gain.
+The brain did not change.
+
+The tuned brain is in /tmp/raider.tuned.

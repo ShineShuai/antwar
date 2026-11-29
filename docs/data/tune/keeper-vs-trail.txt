@@ -1,0 +1,17 @@
+keeper.brain tuned against trail.brain: 20 fresh mirrored worlds a step, both colours, 100000 rounds, rules classic; climbing margin, a move needs z >= 2, at most 3 steps
+
+step 1 (worlds 1..20): brain scores +0.107
+  move                             score    gain    +-95%   z
+  curiosity focused -> steady      +0.012  -0.095  0.051  -3.66
+  boldness indifferent -> timid    -0.083  -0.189  0.052  -7.18
+  boldness indifferent -> bold     +0.108  +0.001  0.053  0.04
+  sociability follower -> loner    -0.195  -0.302  0.070  -8.49
+  sociability follower -> devoted  +0.026  -0.081  0.046  -3.45
+  settling sometimes -> seldom     +0.143  +0.036  0.044  1.60
+  settling sometimes -> often      +0.044  -0.062  0.036  -3.38
+  no move has a clear gain: the brain is at a (local) optimum at this noise level
+
+The climb stopped: no move has a clear gain.
+The brain did not change.
+
+The tuned brain is in /tmp/keeper.tuned.

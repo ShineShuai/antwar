@@ -1,0 +1,15 @@
+trail.brain tuned against trail.brain: 10 fresh mirrored worlds a step, both colours, 100000 rounds, rules classic; climbing margin, a move needs z >= 2, at most 2 steps
+
+step 1 (worlds 1..10): brain scores +0.000
+  move                             score    gain    +-95%   z
+  curiosity focused -> steady      -0.086  -0.086  0.250  -0.67
+  boldness indifferent -> timid    -0.440  -0.440  0.099  -8.71
+  boldness indifferent -> bold     -0.178  -0.178  0.176  -1.99
+  sociability follower -> loner    -0.551  -0.551  0.087  -12.40
+  sociability follower -> devoted  -0.244  -0.244  0.179  -2.67
+  mix 100/0/0 -> 90/10/0           -0.146  -0.146  0.116  -2.46
+  mix 100/0/0 -> 90/0/10           -0.062  -0.062  0.181  -0.67
+  no move has a clear gain: the brain is at a (local) optimum at this noise level
+
+The climb stopped: no move has a clear gain.
+The brain did not change.
