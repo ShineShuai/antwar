@@ -18,7 +18,7 @@ colony under test; food is the median nest food at the end; stole / lost are med
 |---|---|---|---|---|
 | T (a mirror match) | 40-0-40 | 231 vs 231 | 492 | 492 |
 | never takes food from a foe nest | 0-0-80 | 0 vs 480 | 0 | 248 |
-| raider template | 6-0-74 | 115 vs 357 | 357 | 465 |
+| raider template as first made (heads for foe nests) | 6-0-74 | 115 vs 357 | 357 | 465 |
 | 10% scouts | 33-0-47 | 203 vs 255 | 470 | 489 |
 | 10% / 20% guards roaming the nest | 41-0-39 / 30-1-49 | 249 / 238 vs 233 / 273 | 442 / 357 | 427 / 337 |
 | carrier sits on its pile after dropping, 1 in 10 | 15-0-65 | 225 vs 299 | 128 | 71 |
@@ -48,7 +48,7 @@ What round 2 says:
 4. **Why it helps now and did not before is not shown.** One guess: the retuned ant finishes foraging by about round 35,000, so most of
    the game is the fight over the stash, which sitters protect; before, foraging lasted most of the game and every sitter was a
    lost forager. It was not tested.
-5. **Guards, scouts and raiders still do not beat T**, as in round 1 (10% guards are now level with T instead of clearly worse).
+5. **Guards and scouts still do not beat T**, as in round 1 (10% guards are now level with T instead of clearly worse). The raider that heads for foe nests loses; one that follows the foe's *trails* wins (section "Following the foe's trails" below).
 
 ### Starting late (the Keeper)
 
@@ -123,6 +123,8 @@ Not run: combinations (each single change above and in the joint check is inside
 Keeper in 80 games), curiosity 2 and up (curiosity 1 already loses), and any other fallback for a lost carrier than `wander`.
 
 ### A raider squad inside the Keeper colony: tried, worse
+
+(This used the raider of round 1, which headed for foe nests; it says nothing about the raider that follows foe trails, last section.)
 
 The Raider template as a whole loses (6-74 against T), but what about a few dedicated raiders among Keeper workers? Each new ant
 becomes a raider with chance 1 in P (a trail-layer that also heads for foe nests, `when foe home ahead -> step` and the two
@@ -252,3 +254,37 @@ language at 1 in 64, so the best 3-colony value is outside the slider. That is n
 1 in 40 for three or more colonies; `docs/RULES.md`), which reproduces the 1 in 40 row exactly (3.31 points a game, 66 first places). The Keeper's numbers here are for the trail ant and the forager as opponents only.
 Its fairness (the Keeper in every colony) was measured too: no order bias (`docs/MATCH.md`, *Does the move order favour a colony?*).
 
+## Following the foe's trails (the Raider, second version)
+
+The raider of rounds 1 and 2 headed for foe *nests* (`when foe home ahead -> step`) and lost 6-74. This section changes what a raider follows. An empty ant
+that has no trail of its own to follow steps onto a cell that carries a foe marker (`when foe marker ahead -> step`, and the two side cells). The foe's
+trail cells are where its food was found and where its carriers walk to its nest. Everything below: 40 worlds, both hills, 100,000 rounds, classic rules,
+mirrored worlds unless noted; noise in 80 games is about 4.5 wins. "T" is the trail-layer (`ants/trail.rules`); the variants are edits of the rules text
+`node cli/personality.ts` prints, and the shipped Raider is the winning one.
+
+| colony | against | W-D-L | notes |
+|---|---|---|---|
+| foe trail after the own trail, with `move` | T | 0-0-80 | |
+| **foe trail after the own trail, with `step`** | T | **67-0-13**; seeds 41-80: **66-0-14**; contest worlds 1-40: **68-2-10** | 133-0-27 on 160 mirrored games |
+| foe trail *before* the own trail | the one after it | 2-0-78 | |
+| foe trail + the old foe-nest rule (`foe home ahead`, before the food checks) | the one without it | 2-0-78 | the old rule is what lost 6-74 |
+| the same, as the shipped Raider (boldness 2: also steps toward a foe in view) | T | **69-0-11** | boldness 1 (the row above): 43-0-37 against boldness 2, tied |
+| the foe-trail ant | the Keeper | 43-0-37 | tied |
+| the Keeper with the foe-trail rules in its search moods | the Keeper | 54-0-26 | |
+| the Keeper with the foe-trail rules | the foe-trail ant | 41-0-39 | tied |
+
+1. **The old raider lost because of its foe-nest rule, not because raiding fails.** Putting that rule into the winning ant loses 2-78 against the same ant
+   without it. Following foe trails wins by a wide margin.
+2. **`step`, not `move`.** With `move` the ant loses every game. A likely reason, not tested: `step` writes the breadcrumb code (`kit trail`) that carriers need
+   to find home, and `move` does not, so a foe-trail ant that moves this way leaves carriers that cannot return.
+3. **The own trail comes first.** Taking the foe's trail before the own one loses 2-78 to taking it after.
+4. **Why it wins is not shown.** One guess: an empty ant that would explore at random goes instead where the foe found food, and so meets the foe's food and
+   nest sooner. Not tested; neither is whether it kills more or steals more (the `stole` and `lost` counts of the table above were not taken here).
+5. **It does not add to the Keeper.** The foe-trail ant is level with the Keeper (43-37), and the Keeper that also follows foe trails is level with the foe-trail
+   ant (41-39) but beats the plain Keeper 54-26. So the rule is a gain of its own, and the Keeper's sitting adds nothing measurable once it is in. The raider is
+   the simpler brain (one search mood and one return mood; the Keeper has three of each), and no template combines the two.
+6. **Foraging alone it is slower** (20 worlds, one colony, idle foe: median 480 food and 90% at 36.1k rounds, against 31.4k for T, 2 stuck carriers against 0): the
+   rule costs speed that the fights repay.
+7. **Limits.** Two colonies; `foe marker` means a marker of any other colony, so three colonies were not measured; classic rules only; 80 games a row; the shipped
+   brain is the generator's text for the Raider template at its defaults (curiosity 0, boldness 2, sociability 1). The earlier "raider squad inside the Keeper
+   colony" (below) used the foe-nest rule, so it says nothing about this one.

@@ -59,7 +59,7 @@ generator wrote).
 
 * Templates: **Forager** (no trails, carries home by luck), **Trail-layer** (the trail kit, i.e. `ants/trail.rules`),
   **Guard** (walks around inside the nest and sits on food, so nobody can stand there to take it; bold or fierce guards also leave
-  their post for foes in view), **Raider** (trail-layer that also heads for foe nests), **Keeper** (trail-layer whose carriers, after two free
+  their post for foes in view), **Raider** (trail-layer that, with no trail of its own to follow, follows the foe's trails to their food and nest: 69-11 against the trail-layer, `docs/STEALING.md`), **Keeper** (trail-layer whose carriers, after two free
   deliveries, settle on their pile 1 time in 10 after each delivery and stay: 689 states; the one archetype that beats the plain
   trail-layer, `docs/STEALING.md`).
 * Sliders: **Curiosity** = share of random wandering (`when 1 in N -> wander`, N = 16, 8, 4, 2); **Boldness** = timid (flee
@@ -92,7 +92,8 @@ table was measured with explore 5 and is replaced:
 | sociability loner / follower / devoted (curiosity 1) | 480 / 480 / 480 | 20 / 19 / 19 | 48.0k / 35.2k / 35.9k | |
 | boldness fierce (curiosity 1) | 480 (479) | 19 | 42.6k | 11-0-69 against indifferent |
 | 90/10/0 worker/scout mix | - | - | - | 36-44 against the pure trail-layer (`docs/STEALING.md`) |
-| Raider (curiosity 0, devoted) | 480 (476) | 18 | 40.2k | **6-74** against the trail-layer (`docs/STEALING.md`) |
+| Raider as first made (headed for foe nests; curiosity 0, devoted) | 480 (476) | 18 | 40.2k | **6-74** against the trail-layer (`docs/STEALING.md`) |
+| **Raider now (follows foe trails; the default)** | 480 (478) | 20 | 36.1k | **69-11** against the trail-layer (`docs/STEALING.md`) |
 | Guard | 0 | 0 | - | - |
 
 * The generator at curiosity 0 reproduces `trail.rules` exactly (the compiled programs are identical, checked), so the template is the
@@ -100,8 +101,8 @@ table was measured with explore 5 and is replaced:
 * **The sliders are real trade-offs, and monotonic**: more curiosity costs foraging speed (90% of the food at 31k rounds
   focused, 68k wild); a loner is slower than a follower (48.0k against 35.2k). On these worlds, with all the food on the map, curiosity never pays.
 * **The other archetypes are not balanced** and were not tuned: the food race rewards speed, so aggression, guards and
-  a mix of idle ants all lose to the plain trail-layer. The raider loses 6-74 although it never dies (91 ants alive)
-  and its raids work: over 5 worlds (measured with the original kit) it took 538 packets from the foe nest and 96% of them reached its
+  a mix of idle ants all lose to the plain trail-layer. The raider as first made (it headed for foe nests) lost 6-74 although it never died (91 ants alive)
+  and its raids worked; a later version that follows foe *trails* instead wins 69-11 (`docs/STEALING.md`). The first raider's raids worked: over 5 worlds (measured with the original kit) it took 538 packets from the foe nest and 96% of them reached its
   own nest. But **food at a nest is not safe**: every `food ... and not home ...` rule also picks up food from the *foe's* nest, so the
   trail-layer took 1,261 packets from the raider's nest, more than twice as many, without trying. `docs/STEALING.md` measures why and
   what was tried against it (concealing, guarding, sitting on piles): against the original ant nothing beat the plain trail-layer;

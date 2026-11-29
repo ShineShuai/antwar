@@ -1,0 +1,17 @@
+R.txt tuned against T.txt: 20 fresh mirrored worlds a step, both colours, 100000 rounds, rules classic; climbing margin, a move needs z >= 2, at most 2 steps
+
+step 1 (worlds 1..20): brain scores +0.422
+  move                             score    gain    +-95%   z
+  curiosity focused -> steady      +0.287  -0.135  0.178  -1.49
+  boldness bold -> indifferent     +0.355  -0.067  0.184  -0.72
+  boldness bold -> fierce          +0.062  -0.360  0.175  -4.04
+  sociability follower -> loner    -0.499  -0.922  0.169  -10.69
+  sociability follower -> devoted  -0.113  -0.536  0.185  -5.69
+  mix 100/0/0 -> 90/10/0           +0.257  -0.165  0.168  -1.93
+  mix 100/0/0 -> 90/0/10           +0.252  -0.170  0.175  -1.91
+  no move has a clear gain: the brain is at a (local) optimum at this noise level
+
+The climb stopped: no move has a clear gain.
+The brain did not change.
+
+The tuned brain is in /tmp/raid/R.tuned.
