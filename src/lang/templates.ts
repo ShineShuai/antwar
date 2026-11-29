@@ -15,7 +15,7 @@ export const TEMPLATE_HELP: Record<Template, string> = {
   trail: 'finds food, lays a trail home and a food trail others follow',
   keeper: 'like the trail-layer, but after its first two deliveries a carrier settles on its pile (settling: 1 time in 10 by default, 1 in 40 on a map with three or more colonies), so nobody can take it (docs/STEALING.md)',
   guard: 'sits on the food stash at the nest so nobody can steal it',
-  raider: 'like the trail-layer, and heads for foe nests to take their food',
+  raider: 'like the trail-layer, and when it has no trail of its own to follow, it follows the foe\'s trails to their food and nest',
 };
 /** Slider labels, lowest first. Curiosity is the share of random wandering (1 step in 16, 8, 4, 2). */
 export const LEVELS = {
@@ -60,6 +60,12 @@ const foeRules = (boldness: number, carrier: boolean): string[] => {
 };
 const wanderRule = (curiosity: number): string[] => (curiosity ? [`when 1 in ${CHANCE[curiosity]} -> wander`] : []);
 
+/** The Raider's skill (docs/STEALING.md, "Following the foe's trails"): an empty ant that has no trail of its own to follow steps onto a cell that
+ * carries a foe marker, ahead or one cell to the side. Foe trails lead to the foe's food and nest. It must be `step`, not `move`: `step` writes the
+ * breadcrumb code the way home depends on (with `move` the ant loses 0-80 against the trail-layer, with `step` it wins 67-13), and it must come
+ * after the ant's own trail (before it: 2-78 against the other order). Heading for foe *nests* instead (`foe home ahead`) loses 2-78. */
+const FOE_TRAIL = ['  when foe marker ahead -> step', '  when foe marker left ahead -> turn left, step', '  when foe marker right ahead -> turn right, step'];
+
 interface TrailOpts { curiosity: number; boldness: number; follow: number; lay: boolean; raid: boolean; keep?: number }
 /** The search and return moods of the trail-layer. With `keep` the ant counts its deliveries in its state: moods search0/return0,
  * search1/return1, ... one pair per free delivery (KEEP_AFTER), and after the last pair each delivery ends in `settle`, where it
@@ -73,12 +79,12 @@ function trailMoods(prefix: string, o: TrailOpts): string[] {
       `mood ${S(i)}`,
       ...(o.follow === 2 ? ['  always -> follow trail'] : []),
       ...foeRules(o.boldness, true).map((r) => `  ${r}`),
-      ...(o.raid ? ['  when foe home ahead -> step', '  when foe home left ahead -> turn left, step', '  when foe home right ahead -> turn right, step'] : []),
       `  when food here and not home here -> pickup, ${o.lay ? 'lay trail, ' : ''}turn around, switch ${R(i)}`,
       '  when food ahead and not home ahead -> step',
       '  when food left ahead and not home left ahead -> turn left, step',
       '  when food right ahead and not home right ahead -> turn right, step',
       ...(o.follow === 1 ? ['  always -> follow trail'] : []),
+      ...(o.raid ? FOE_TRAIL : []),
       ...wanderRule(o.curiosity).map((r) => `  ${r}`),
       '  otherwise explore',
       `mood ${R(i)}`,
