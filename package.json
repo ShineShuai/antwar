@@ -12,6 +12,7 @@
     "lint": "node scripts/lint-core.ts",
     "test": "npm run typecheck && npm run lint && node --test \"test/**/*.test.ts\" \"test-ui/**/*.test.mjs\"",
     "test:ui": "node --test \"test-ui/**/*.test.mjs\"",
+    "test:ui:jitter": "ANTWAR_UI_JITTER=25 node --test \"test-ui/**/*.test.mjs\"",
     "build": "node build.ts",
     "bench": "node bench/run.ts",
     "check": "node build.ts && node scripts/check-dist.ts",

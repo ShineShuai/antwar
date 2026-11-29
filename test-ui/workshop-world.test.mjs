@@ -1,7 +1,7 @@
 // The workshop's world, brains and rules: the picker follows the map, brains survive colony changes, the Rules choice, the saved project, the chart.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { KEYS, load, openPage, sleep } from './host.mjs';
+import { KEYS, load, openPage } from './host.mjs';
 
 const keep = async (opts, f) => { const p = await openPage('workshop', opts); try { await f(p); } finally { p.close(); } };
 const lastInit = (p) => p.sent('init').at(-1);
@@ -35,18 +35,18 @@ test('the example-world picker follows the map', () => keep({ storage: { [KEYS.w
   assert.equal(opts.at(-1)[1], true, '"custom map" is only shown while a file or link is loaded');
   assert.equal(p.$('exworld').value, '');
   await p.pick(p.$('exworld'), 'fair3'); const map1 = lastInit(p).mapText;
-  p.set(p.$('seed'), '777'); await sleep();
+  p.set(p.$('seed'), '777'); await p.idle();
   assert.equal(p.$('exworld').value, 'fair3', 'a seed-driven generator stays picked'); assert.notEqual(lastInit(p).mapText, map1); assert.ok(lastInit(p).mapText.length > 0);
-  p.$('rand').click(); await sleep(); assert.equal(p.$('exworld').value, 'fair3'); assert.equal(p.editors(), 3);
+  p.$('rand').click(); await p.idle(); assert.equal(p.$('exworld').value, 'fair3'); assert.equal(p.editors(), 3);
   await p.pick(p.$('exworld'), '4'); assert.equal(p.editors(), 4);
-  p.set(p.$('seed'), '5'); await sleep();
+  p.set(p.$('seed'), '5'); await p.idle();
   assert.equal(p.$('exworld').value, '', 'a ring example does not follow a seed: back to the contest world'); assert.equal(lastInit(p).mapText, ''); assert.equal(p.editors(), 2);
   await p.pick(p.$('exworld'), 'mirror'); assert.equal(p.$('exworld').value, 'mirror');
   await p.pick(p.$('exworld'), ''); assert.equal(lastInit(p).mapText, '');
   await p.pick(p.$('exworld'), 'fair2'); const text = lastInit(p).mapText;
-  Object.defineProperty(p.$('world'), 'files', { value: [{ text: async () => text }], configurable: true }); p.fire(p.$('world'), 'change'); await sleep();
+  Object.defineProperty(p.$('world'), 'files', { value: [{ text: async () => text }], configurable: true }); p.fire(p.$('world'), 'change'); await p.idle();
   assert.equal(p.$('exworld').value, 'custom');
-  p.set(p.$('seed'), '9'); await sleep(); assert.equal(p.$('exworld').value, '', 'a file gives way to the contest world of a new seed'); assert.equal(lastInit(p).mapText, '');
+  p.set(p.$('seed'), '9'); await p.idle(); assert.equal(p.$('exworld').value, '', 'a file gives way to the contest world of a new seed'); assert.equal(lastInit(p).mapText, '');
 }));
 
 test('a saved project is restored; "Chart this match" draws a line per colony and shows its command', () => {
