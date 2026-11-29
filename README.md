@@ -39,7 +39,7 @@ Spec: `reference.html`.
 - `src/lang/templates.ts` level 0: templates, sliders, role mix -> rules text; `node cli/personality.ts --template trail --mix 70/20/10`; `web/personality.ts` the controls
 - `src/lang/highlight.ts` syntax colours for the brain editors: `tokenize(text)` / `segments(text)` for rules, scripts and assembly (flat .asm and official .ant share one tokenizer); `web/highlight.ts` lays them under the textarea (Chrome tested)
 - `web/brain.ts`      what the workshop shows under an editor (size, lint, errors), the explain-why rows, and `whereIs`/`traceRows`: a pc pointed back at a rule or source line (click an ant to follow it)
-- `cli/tourney.ts`    `node cli/tourney.ts A B C [--seeds 20] [--symmetric] [--jobs 4]`: round-robin, both colours, 2/1/0, standings with intervals, pairwise matrix
+- `cli/tourney.ts`    `node cli/tourney.ts A B C [--seeds 20] [--symmetric] [--jobs 4]`: round-robin, both colours, 2/1/0, standings with intervals, pairwise matrix; `--json` saves a run, `--merge RUN.json ...` puts runs on other seeds together as one (a long tournament in shards)
 - `cli/replay.ts`     `record`, `verify`, `seek` replay descriptors (JSON: inputs + hashes)
 - `web/projectfile.ts` the project file (brains, seed, Rules, map, version histories in one JSON file): the workshop's Export/Import project buttons; `docs/PROJECT.md`
 - `cli/tune.ts`       `node cli/tune.ts BRAIN --vs REF [--state FILE --budget 240]`: hill climb over a generated brain's sliders against one reference, fresh worlds each step, confirmed on unseen worlds (`docs/TUNING.md`); `src/tune.ts`
