@@ -17,7 +17,7 @@ node cli/tourney.ts --merge shard-1.json shard-3.json shard-5.json shard-7.json
 
 Nine brains, every pair on 8 point-mirror worlds (seeds 1 to 8), once from each hill, 100,000 rounds: 16 games a pair, 576 games, a game
 2 points for more nest food, 1 for a tie, 0 for less. The same results come out of any `--jobs` and of any split into runs of fewer seeds
-(this table was made in four runs of 2 seeds and put together with `--merge`). A pair's games do not depend on who else plays: the 28 pairs of
+(this table was made in four runs of 2 seeds and put together with `--merge`; the four `--json` runs are in `docs/data/ladder/`). A pair's games do not depend on who else plays: the 28 pairs of
 the eight brains of the first version of this ladder (before the Raider) came out the same, cell for cell.
 
 ```
@@ -68,14 +68,14 @@ Wins by hill: first 289, second 287 (an even split, as it should be on point-mir
   compiled trail-layer above the hand-written ants (`docs/RULES.md`), the breadcrumb ant above the mod-3 ant (24 against 8 points, as in `docs/TRAILS.md`), and
   every food-trail ant above its scout.
 * **The Raider is first, and lost 6-74 against the trail-layer before** (when it headed for foe nests). Against the Keeper it took 22
-  of 32 points (11 wins of 16); the 80-game head to head of `docs/STEALING.md` (the Raider with boldness 1 against the Keeper, 43-37) calls the two level, so
-  the order of these two is **not established**. The order is not a straight line: the hand-made breadcrumb ant `crumb.asm` took 8 points from the Raider and none from
+  of 32 points (11 wins of 16) here, and 146-2-92 over 240 games on 120 mirrored worlds in `docs/STEALING.md` (61.3%; per world 0.613, 95% interval 0.546 to
+  0.679): the Raider is ahead of the Keeper. The order is not a straight line: the hand-made breadcrumb ant `crumb.asm` took 8 points from the Raider and none from
   the Keeper, and the compiled trail-layer took none from the Raider and 4 from the Keeper.
 * Neighbours in the table are 12 to 40 points apart (of 256 possible). The closest are the Raider and the Keeper (12) and the compiled trail-layer and `crumb.asm`
   (22); `crumb.asm` and `trail.asm` are 26 apart, 24 against 8 points head to head; the last three brains lose almost every game against everyone above them.
 * Not shown: games of more than two colonies (`docs/MATCH.md`, the league), other worlds than the point-mirror ones, other rulesets than Classic, and any brain
   that is not in `ants/` or a template (the Keeper's other settings, the squads of `docs/STEALING.md`).
 
-Limits: 8 worlds, and the Raider and the Keeper are 12 points apart on them. The 95% intervals treat games as independent, and the two games on a world (one from each hill) are not, so they are a
+Limits: 8 worlds (the Raider against the Keeper rests on 120 worlds in `docs/STEALING.md`: 8 worlds alone would not order two brains 12 points apart). The 95% intervals treat games as independent, and the two games on a world (one from each hill) are not, so they are a
 little too narrow; the Keeper's lead over the compiled trail-layer is 14 games to 2 head to head, and the order of the middle brains rests on margins of
 a few games.

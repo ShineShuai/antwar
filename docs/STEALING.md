@@ -270,6 +270,7 @@ mirrored worlds unless noted; noise in 80 games is about 4.5 wins. "T" is the tr
 | foe trail + the old foe-nest rule (`foe home ahead`, before the food checks) | the one without it | 2-0-78 | the old rule is what lost 6-74 |
 | the same, as the shipped Raider (boldness 2: also steps toward a foe in view) | T | **69-0-11** | boldness 1 (the row above): 43-0-37 against boldness 2, tied |
 | the foe-trail ant | the Keeper | 43-0-37 | tied |
+| **the shipped Raider** | the Keeper | **146-2-92** over 120 worlds, 240 games (seeds 1-40: 46-1-33; 41-80: 47-1-32; 81-120: 53-0-27) | 61.3%; per world 0.613, 95% interval 0.546 to 0.679 (t 3.35); the Raider won both games on 49 worlds, split on 50, lost both on 21; the three `--json` runs are in `docs/data/raider-vs-keeper/` (`node cli/tourney.ts --merge ...`) |
 | the Keeper with the foe-trail rules in its search moods | the Keeper | 54-0-26 | |
 | the Keeper with the foe-trail rules | the foe-trail ant | 41-0-39 | tied |
 
@@ -280,9 +281,11 @@ mirrored worlds unless noted; noise in 80 games is about 4.5 wins. "T" is the tr
 3. **The own trail comes first.** Taking the foe's trail before the own one loses 2-78 to taking it after.
 4. **Why it wins is not shown.** One guess: an empty ant that would explore at random goes instead where the foe found food, and so meets the foe's food and
    nest sooner. Not tested; neither is whether it kills more or steals more (the `stole` and `lost` counts of the table above were not taken here).
-5. **It does not add to the Keeper.** The foe-trail ant is level with the Keeper (43-37), and the Keeper that also follows foe trails is level with the foe-trail
-   ant (41-39) but beats the plain Keeper 54-26. So the rule is a gain of its own, and the Keeper's sitting adds nothing measurable once it is in. The raider is
-   the simpler brain (one search mood and one return mood; the Keeper has three of each), and no template combines the two.
+5. **The Raider is ahead of the Keeper.** The shipped Raider beats the Keeper 146-2-92 over 120 mirrored worlds (61.3%; the sign test on the games gives p 0.0006, and
+   the interval per world, 0.546 to 0.679, which leaves out the correlation of the two games on a world, excludes 0.5). The 43-37 of the boldness-1 ant over 80 games was
+   inside the noise (about 4.5 wins), not a tie shown. The Keeper that also follows foe trails ties the foe-trail ant (41-39) but beats the plain Keeper 54-26: the rule
+   is a gain of its own, and the Keeper's sitting adds nothing measurable once it is in. The Raider is the simpler brain (one search mood and one return mood; the
+   Keeper has three of each), and no template combines the two.
 6. **Foraging alone it is slower** (20 worlds, one colony, idle foe: median 480 food and 90% at 36.1k rounds, against 31.4k for T, 2 stuck carriers against 0): the
    rule costs speed that the fights repay.
 7. **Limits.** Two colonies; `foe marker` means a marker of any other colony, so three colonies were not measured; classic rules only; 80 games a row; the shipped
