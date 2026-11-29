@@ -17,6 +17,7 @@ jobs:
       - run: node scripts/fetch-trace.ts   # official ICFP 2004 trace, pinned by commit and sha256 (retries 3x)
       - run: npm test            # tsc --noEmit (strict) + lint-core + node --test, incl. the official trace
         env: { ANTWAR_OFFICIAL: '1' }   # a missing trace fails instead of skipping
+      - run: npm run test:ui:jitter   # the page tests again, every Worker message delayed at random: a test that depends on timing fails here
       - run: npm run check       # tsc emit -> dist/, then verify every relative URL resolves
       - run: node bench/run.ts 5000 --gate 3   # coarse regression guard vs bench/baseline.json
       - uses: actions/upload-pages-artifact@v3

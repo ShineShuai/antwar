@@ -1,7 +1,7 @@
 // The workshop's project file: Export project and Import project.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { KEYS, load, openPage, sleep } from './host.mjs';
+import { KEYS, load, openPage } from './host.mjs';
 
 const VERSIONS = 'tinyminds.versions.v1';
 const fixture = async () => {
@@ -21,7 +21,7 @@ const exported = async (p) => {
 };
 const open = async (p, name, text) => {
   Object.defineProperty(p.$('projfile'), 'files', { value: [{ name, text: async () => text }], configurable: true });
-  p.fire(p.$('projfile'), 'change'); await sleep(80);
+  p.fire(p.$('projfile'), 'change'); await p.idle();
 };
 
 test('Export project: the whole project in one file, the old histories included', async () => {
@@ -40,7 +40,7 @@ test('Export project: the whole project in one file, the old histories included'
 test('Export project: the editors as they are now; the contest world names its generator', async () => {
   const { parseProjectFile } = await load('web/projectfile.ts'), gen = await load('src/core/gen.ts');
   await keep({}, async (p) => {
-    p.set(p.$('ba'), 'typed just now', 'input'); p.set(p.$('seed'), '4242'); p.fire(p.$('seed'), 'change'); await sleep(40);
+    p.set(p.$('ba'), 'typed just now', 'input'); p.set(p.$('seed'), '4242'); p.fire(p.$('seed'), 'change'); await p.idle();
     const f = parseProjectFile(await exported(p));
     assert.equal(f.brains[0], 'typed just now'); assert.equal(f.seed, 4242); assert.deepEqual(f.world, { kind: '', map: '' }); assert.equal(f.generator, gen.GENERATOR_VERSION);
   });
@@ -62,7 +62,7 @@ test('Import project: the editors, seed, Rules and map become the file\'s; the b
     assert.equal(p.editors(), 3); assert.deepEqual([p.$('ba').value, p.$('bb').value, p.$('b2').value], F.texts);
     assert.deepEqual([p.$('seed').value, p.$('rules').value, p.$('exworld').value], ['9', 'altorder', 'fair3']);
     assert.match(p.$('projnote').textContent, /^Project opened: 3 brains, \d+ saved versions added\.$/); assert.ok(!p.$('projnote').classList.contains('err'));
-    await p.wait(() => /^Round 0 \| A 0 \(91 ants\) \| B 0/.test(p.$('status').textContent) || /^Round 0/.test(p.$('status').textContent)); await sleep(100);
+    await p.wait(() => /^Round 0 \| A 0 \(91 ants\) \| B 0/.test(p.$('status').textContent) || /^Round 0/.test(p.$('status').textContent)); await p.idle();
     assert.match(p.$('projnote').textContent, /^Project opened/, 'the match writes its status elsewhere: the notice stays');
     const init = p.sent('init').at(-1); assert.equal(init.mapText, F.mapText); assert.deepEqual([...init.brains], F.texts); // (an array of the page's realm: spread it) assert.equal(init.seed, 9); assert.equal(init.rules, 'altorder');
     const saved = p.stored(KEYS.workshop); assert.deepEqual([saved.a, saved.b, saved.more, saved.rules, saved.world.kind], [F.texts[0], F.texts[1], [F.texts[2]], 'altorder', 'fair3']);

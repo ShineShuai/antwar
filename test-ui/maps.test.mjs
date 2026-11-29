@@ -1,7 +1,7 @@
 // The Maps page: strokes with symmetry, the live checks, generators, the library, import, the hand-off to the workshop.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { KEYS, load, openPage, sleep } from './host.mjs';
+import { KEYS, load, openPage } from './host.mjs';
 
 let p, $, w, viewer, mapedit, gen, map;
 const checks = () => [...$('checks').querySelectorAll('div')].map((d) => `${d.className}: ${d.textContent}`);
@@ -11,7 +11,7 @@ const pointer = (type, [x, y]) => $('board').dispatchEvent(new w.MouseEvent(type
 const tool = (name) => [...$('toolrow').querySelectorAll('button')].find((b) => b.textContent === name).click();
 const importFile = async (name, text) => {
   Object.defineProperty($('import'), 'files', { value: [{ name, text: async () => text }], configurable: true });
-  p.fire($('import'), 'change'); await sleep(20);
+  p.fire($('import'), 'change'); await p.idle();
 };
 
 before(async () => {
@@ -55,7 +55,7 @@ test('tiles for 3 colonies resize the map; a fair world for 4 sets the symmetry'
   p.set($('symmode'), 'shift'); p.set($('symn'), '3');
   assert.match($('symnote').textContent, /all 3 tiles of 50 x 50/);
   assert.equal($('msg').textContent, 'A new empty map of 3 tiles (50 x 150).');
-  p.set($('genkind'), 'fair'); p.set($('genn'), '4'); $('seed').value = '3'; $('gen').click(); await sleep(20);
+  p.set($('genkind'), 'fair'); p.set($('genn'), '4'); $('seed').value = '3'; $('gen').click(); await p.idle();
   assert.equal($('symmode').value, 'shift'); assert.equal($('symn').value, '4');
   assert.equal($('msg').textContent, 'Generated a fair world from seed 3.');
   assert.ok(check(/^ok: 4 colonies \(hills A, B, C, D\)/)); assert.ok(check(/^ok: same terrain for every colony/));
@@ -168,5 +168,5 @@ test('Measure: needs a playable map of two colonies; a stroke during a run cance
   q.set(q.$('genkind'), 'mirror'); q.$('gen').click(); const [games] = host.querySelectorAll('input'); games.value = '30'; [...host.querySelectorAll('select')][1].value = '100000';
   run.click(); assert.equal(run.disabled, true);
   strokeAt(q, 40, 40); assert.equal(run.disabled, false, 'the run was cancelled by the change'); assert.equal(result.textContent, '');
-  await sleep(100); assert.equal(result.textContent, '', 'and no result arrives late');
+  await q.idle(); assert.equal(result.textContent, '', 'and no result arrives late');
 }));

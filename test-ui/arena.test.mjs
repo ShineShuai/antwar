@@ -1,7 +1,7 @@
 // The Arena page: tabs, head to head with a docked viewer, a league of three, and a sweep (one reference brain, or in a league).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { KEYS, load, openPage, sleep } from './host.mjs';
+import { KEYS, load, openPage } from './host.mjs';
 
 const keep = async (storage, f) => { const p = await openPage('arena', { storage }); try { await f(p); } finally { p.close(); } };
 const projects = async () => {
@@ -39,7 +39,7 @@ test('head to head: 2 worlds, both colours; every game can be watched to the end
     assert.match(lines(host.querySelector('pre.evalout'))[0], /^A: \d+\/8 points, \d+ won, \d+ drawn, \d+ lost, food [+-]\d+, score [\d.]+% \[/);
     const trs = [...host.querySelector('table.games').querySelectorAll('tr')]; assert.equal(trs.length, 4);
     assert.deepEqual([...trs[0].querySelectorAll('td')].slice(0, 2).map((t) => t.textContent.replace(/\d+ : \d+/, 'n : n').replace(/A \d+ : \d+ B/, 'A n : n B')), ['world 1, A first', 'A n : n B']);
-    trs[0].querySelector('button').click(); await sleep(60);
+    trs[0].querySelector('button').click(); await p.idle();
     assert.equal(viewer(p).querySelector('.note').textContent, 'A (red) vs B (blue), world 1 (mirrored)');
     [...viewer(p).querySelectorAll('button')].find((b) => b.textContent === 'End').click();
     await p.wait(() => /Round 10000/.test(viewer(p).textContent), 60000);
@@ -63,7 +63,7 @@ test('league of three brains on a fair world: a table row per rotation, legend c
     assert.match(lines(sec.querySelector('pre.evalout'))[0], /^3 brains, 1 worlds \(seeds 1\.\.1; W\.world\), 3 rotations each, 10000 rounds, rules altorder; 3 games/);
     const trs = [...sec.querySelectorAll('table.games tr')]; assert.equal(trs.length, 3);
     assert.equal(trs[0].querySelector('td').textContent, 'world 1, rotation 0');
-    trs[0].querySelector('button').click(); await sleep(60);
+    trs[0].querySelector('button').click(); await p.idle();
     assert.equal(viewer(p).querySelector('.note').textContent, 'A, B, C: world 1, rotation 0');
     assert.equal([...viewer(p).querySelectorAll('span')].filter((s) => s.textContent.includes('\u25a0')).length, 3);
   });
@@ -88,7 +88,7 @@ test('sweep: the labels follow the mode; a league sweep of the Keeper dose gives
     [/ rarely \(1 in 20\)/, / seldom \(1 in 15\)/, /\*sometimes \(1 in 10\)/, / often \(1 in 7\)/].forEach((re, i) => assert.match(rows[2 + i], re)); // the starred level is the brain's own
     assert.equal(out[1].textContent.split('\n')[1], 'node cli/sweep.ts A.brain B.brain C.brain --league --param settling --seeds 1 --from 1 --rounds 10000 --rules classic');
     const trs = [...sec.querySelectorAll('table.games tr')]; assert.equal(trs.length, 12);
-    trs[0].querySelector('button').click(); await sleep(80);
+    trs[0].querySelector('button').click(); await p.idle();
     assert.equal([...viewer(p).querySelectorAll('span')].filter((x) => x.textContent.includes('\u25a0')).length, 3);
     p.set(swLWorld, 'map'); run.click(); await p.wait(() => !run.disabled, 200000);
     assert.equal([...p.w.document.querySelectorAll('button')].find((b) => b.textContent === 'Copy map text').hidden, false);
