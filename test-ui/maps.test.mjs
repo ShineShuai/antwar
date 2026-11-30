@@ -218,3 +218,25 @@ test('Resize: a point-mirror map is told it no longer holds; tiles are switched 
   q.$('nW').value = '60'; q.$('nH').value = '150'; q.$('resize').click();
   assert.equal(q.$('symmode').value, 'none', 'the tiles no longer fit the size'); assert.equal(q.$('symnbox').hidden, true);
 }));
+
+// ---------- library thumbnails
+test('library: a picture beside each map, with its size and food in the tooltip; a map that does not parse has none and says why when loaded', async () => {
+  const gen = await load('src/core/gen.ts'), lib = await load('web/maplib.ts');
+  const good = map.formatMap(gen.generateWorld(3, gen.SYMMETRIC_WORLD)), small = map.formatMap(gen.generateFairWorld(3, 2));
+  const saved = [{ name: 'mirror 3', text: good, savedAt: 1 }, { name: 'fair 3', text: small, savedAt: 2 }, { name: 'broken', text: '5\n5\nnot a map', savedAt: 3 }];
+  await fresh(async (q) => {
+    q.w.localStorage.setItem(lib.LIB_KEY, JSON.stringify(saved)); q.fire(q.$('libsave'), 'click'); // (a save with no name: only to draw the library again)
+    q.$('libname').value = 'one more'; q.$('libsave').click();
+    const items = [...q.$('lib').querySelectorAll('li')];
+    assert.deepEqual(items.map((li) => li.querySelector('button').textContent), ['mirror 3', 'fair 3', 'broken', 'one more']);
+    const [a, b, c, d] = items.map((li) => li.querySelector('canvas.thumb'));
+    assert.ok(a && b && d && !c, 'a picture for each map that parses');
+    assert.deepEqual([a.width, a.height, a.style.width, a.style.height], [48, 48, '48px', '48px'], 'a 100 x 100 map at 48 pixels');
+    assert.match(a.title, /^100 x 100, 2 hills, food \d+$/); assert.match(items[0].querySelector('button').title, /^load: 100 x 100, 2 hills/);
+    assert.match(b.title, /^\d+ x \d+, 3 hills, food \d+$/);
+    items[2].querySelector('button').click(); assert.equal(q.$('msg').className, 'note err');   // the broken one says why it cannot be loaded
+    items[1].querySelector('button').click(); assert.match(q.$('msg').textContent, /^Loaded fair 3\./);
+    assert.ok(q.w.__ops > 0, 'the pictures were painted');
+    items[0].querySelector('button:last-child').click(); assert.equal(q.$('lib').querySelectorAll('li').length, 3, 'delete still works');
+  });
+});

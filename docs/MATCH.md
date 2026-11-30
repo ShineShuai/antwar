@@ -347,7 +347,10 @@ raiding (a big hill has more cells to rob), and against a brain that is built fo
 * **Generate:** the contest, mirrored and fair generators, with the seed and the contest generator's parameters (size, hill radius,
   rocks and their size, food blobs and cell amount); a generated map arrives with the matching symmetry on, so you can go on editing it.
 * **Files:** import and export `.world` (the contest's text format), copy the text, and a **library** of named maps in the browser (50
-  maps, 128 KiB each). The drawing itself is kept in the browser too, and comes back when you open the page.
+  maps, 128 KiB each), each shown with a **thumbnail** (at most 48 pixels, never enlarged past whole pixels; `web/mapthumb.ts`) and its size, hills and food as the
+  tooltip. A pixel stands for a block of cells and shows what matters most in it: a hill (the label most often in the block), else food, else rock, else empty, so a
+  single food cell or a small hill still shows. A text that does not parse has no picture, and loading it says why. The drawing itself is kept in the browser too,
+  and comes back when you open the page.
 * **Resize:** the *Resize* button gives the map the size in the New boxes (3 to 200 cells a side, an even height), keeping what fits: the top left stays where it is,
   or the centre (the map moves to the middle by an **even** number of rows, because the rows alternate by half a cell and an odd shift would change which cells are
   neighbours and bend every shape). What is cropped is lost and counted in the message (hill cells, food, rock; Undo brings it back); new cells are empty. The world
@@ -365,7 +368,7 @@ raiding (a big hill has more cells to rob), and against a brain that is built fo
   go there; the Arena's Fairness tab measures a map and a brain together.
 
 Decided: unequal hills stay a warning (a handicap map can be intended), not an error. Open decision: the editor keeps wrapped maps and offers the border as a button; the contest generator's worlds (the workshop's default) have one.
-Not yet: the map thumbnails in the library; the fairness test only handles two colonies.
+Not yet: the fairness test only handles two colonies.
 
 Not yet in the Arena: a league with more brains than colonies, a chart averaged over several games, a sweep of two sliders, a
 sweep of the role mix.
