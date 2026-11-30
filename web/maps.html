@@ -71,6 +71,8 @@
     </details>
     <h2>File</h2>
     <div class="row"><label>New empty <input id="nW" type="number" value="60"> x <input id="nH" type="number" value="60"></label><button id="newdoc">New</button></div>
+    <div class="row"><label>Resize to that size, keeping <select id="anchor"><option value="tl">the top left</option><option value="center">the centre</option></select></label><button id="resize" title="Keeps what fits; what is cropped is lost (Undo brings it back); the new cells are empty">Resize</button></div>
+    <div class="note">The world wraps: after growing, cells on the old edges are no longer neighbours across the edge. The point mirror and the tiles do not survive a resize.</div>
     <div class="row"><label>Import <input id="import" type="file" accept=".world,.txt,text/plain"></label></div>
     <div class="row"><button id="export">Export .world</button><button id="copytext">Copy text</button><button id="fromproject">Load the workshop's map</button></div>
     <h2>Library</h2>
