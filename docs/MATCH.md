@@ -297,6 +297,14 @@ The **Workshop**'s "Chart this match" draws the nest food (or the ants alive) of
 --rules R [--what food|alive] [--json]`; without `--world` the world is the contest generator's world of the seed, as in the viewer).
 One game shows how it went, not how a brain does. The workshop also saves the map now, and gets it back on reload.
 
+**Games > 1: the mean over many games.** The *Games* box (1 to 100) charts the **mean** over that many games, the seeds going on from the seed box
+(`--games G`), with the **95% interval of the mean** as a pale band behind each line (Student's t over the games: it says how well the mean is known, not
+how much games differ, so more games narrow it). The worlds follow the workshop's: a generated world (the contest generator's, mirrored, fair) is a new
+world from every seed (`src/fairness.ts`, `worldMaker`), so the mean is over worlds; a map (a file, a link, a ring example) stays the same and only the
+simulator seed changes. The CLI has the same worlds as flags: none (contest), `--symmetric` (point-mirror, two brains), `--fair N` (N brains), `--world FILE`
+(one map). A chart of a Raider against a Keeper over 20 mirrored worlds, for instance, shows when in the game one pulls ahead, which one game cannot:
+`node cli/series.ts raider.rules keeper.rules --symmetric --games 20 --rounds 100000 --every 500` (a 100,000-round game takes about a second; the panel uses every core but one).
+
 ## The map designer (maps.html)
 
 The **Maps** page draws a world and says what is wrong with it while you draw (`web/mapedit.ts` is the model, `web/maps.ts` the page).

@@ -70,3 +70,44 @@ test('a saved project is restored; "Chart this match" draws a line per colony an
     });
   });
 });
+
+test('"Chart this match" with Games > 1: the mean of the games with a band; the command carries the world and the games', async () => {
+  const t = await load('src/lang/templates.ts'), gen = await load('src/core/gen.ts'), map = await load('src/core/map.ts');
+  const mapText = map.formatMap(gen.generateFairWorld(3, 9)), texts = ['trail', 'forager', 'keeper'].map((x) => t.personality(t.DEFAULTS[x]));
+  const project = (world) => ({ seed: '9', a: texts[0], b: texts[1], more: [texts[2]], rules: 'altorder', world });
+  const chart = async (p, games, length = '10000') => {
+    const host = p.$('charthost'), btn = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Chart'), box = host.querySelector('input[type=number]');
+    host.querySelector('select').value = length; box.value = games; btn.click(); await p.wait(() => !btn.disabled);
+    return host;
+  };
+  // a generated world: a new world from every seed; three colonies
+  await keep({ storage: { [KEYS.workshop]: project({ kind: 'fair3', text: mapText }) } }, async (p) => {
+    const host = await chart(p, '3');
+    assert.equal(host.querySelectorAll('svg path').length, 6, 'a line and a band for each of the 3 colonies');
+    assert.equal(host.querySelectorAll('svg path[fill-opacity]').length, 3);
+    const legend = [...host.querySelectorAll('.note')].map((n) => n.textContent).join('|');
+    assert.match(legend, /\u25a0 A \d+ \u00b1\d+/); assert.match(legend, /\(round 10000; mean of 3 games, band: 95% interval of the mean\)/);
+    assert.match(host.querySelector('pre').textContent.split('\n')[1], /^node cli\/series\.ts A\.brain B\.brain C\.brain --fair 3 --seed 9 --games 3 --rounds 10000 --every 50 --rules altorder$/);
+    assert.match(host.textContent, /3 games in [\d.]+ s, seeds 9 to 11/);
+    assert.equal([...host.querySelectorAll('button')].find((b) => b.textContent === 'Copy map text').hidden, true, 'a generated world needs no file');
+    assert.equal(p.sent('init').length >= 1, true);
+    // the three games are seeds 9, 10 and 11
+    assert.deepEqual(p.w.__sent.filter((m) => m.i !== undefined && m.task).map((m) => m.task.seed).sort((x, y) => x - y), [9, 10, 11]);
+  });
+  // a map: the same map, only the simulator seed changes; the file is needed
+  await keep({ storage: { [KEYS.workshop]: project({ kind: 'custom', text: mapText }) } }, async (p) => {
+    const host = await chart(p, '2');
+    assert.match(host.querySelector('pre').textContent.split('\n')[1], /--world W\.world --seed 9 --games 2 --rounds 10000/);
+    assert.equal([...host.querySelectorAll('button')].find((b) => b.textContent === 'Copy map text').hidden, false);
+    const worlds = new Set(p.w.__sent.filter((m) => m.type === 'init' && m.setup?.kind === 'series').map((m) => JSON.stringify(m.setup.world)));
+    assert.equal(worlds.size, 1, 'one world spec for all the games'); assert.match([...worlds][0], /"kind":"map"/);
+  });
+  // one game is the match as before; a bad number is said, not played
+  await keep({ storage: { [KEYS.workshop]: project({ kind: 'fair3', text: mapText }) } }, async (p) => {
+    const host = await chart(p, '1');
+    assert.equal(host.querySelectorAll('svg path').length, 3); assert.equal(host.querySelectorAll('svg path[fill-opacity]').length, 0, 'no band for one game');
+    assert.match(host.querySelector('pre').textContent.split('\n')[1], /^node cli\/series\.ts A\.brain B\.brain C\.brain --world W\.world --seed 9 --rounds 10000/);
+    host.querySelector('input[type=number]').value = '0'; [...host.querySelectorAll('button')].find((b) => b.textContent === 'Chart').click(); await p.idle();
+    assert.match(host.textContent, /Games: a whole number from 1 to 100\./);
+  });
+});

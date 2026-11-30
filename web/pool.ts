@@ -10,6 +10,9 @@ export interface WorkerLike {
   postMessage(m: BatchRequest): void;
   terminate(): void;
 }
+/** How many Workers a panel uses by default: every core but one (the page keeps one), at most 8, at least 1. */
+export const defaultWorkers = (): number => Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1));
+
 export class Cancelled extends Error { constructor() { super('cancelled'); } }
 /** A brain that does not compile (`brain` is its index) or another failure of a worker. */
 export class BatchError extends Error {

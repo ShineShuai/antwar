@@ -3,14 +3,13 @@
 // measured for two colonies for now (docs/MATCH.md); a map of more colonies is only checked for its structure, above.
 import { fairness, fairnessCommand, fairnessHeader, fairnessLines } from '../src/fairness.ts';
 import type { WorldSpec } from '../src/fairness.ts';
-import { BatchError, Cancelled, runBatch } from './pool.ts';
+import { BatchError, Cancelled, defaultWorkers, runBatch } from './pool.ts';
 import type { Batch, WorkerLike } from './pool.ts';
 import { onProjectChange, readProject } from './project.ts';
 
 const MAX_GAMES = 1000;
 export const LENGTHS: [number, string][] = [[10000, '10,000 rounds (quick)'], [30000, '30,000 rounds'], [100000, '100,000 rounds (a match)']];
 const defaultWorker = (): WorkerLike => new Worker(new URL('./batch-worker.js', import.meta.url), { type: 'module' }) as unknown as WorkerLike;
-const workers = (): number => Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 2) - 1));
 
 export interface MapState { /** the map as a world file */ text: string; /** hills found */ colonies: number; /** why the map cannot be played, if it cannot */ problem?: string }
 export interface MapFairness { /** The map changed: stop a running test and drop its result. */ invalidate(): void }
@@ -48,7 +47,7 @@ export function mountMapFairness(host: HTMLElement, state: () => MapState, makeW
     const project = readProject(), x = Math.max(0, brain.selectedIndex), text = project.texts[x], name = project.names[x], rounds = Number(len.value), rules = project.rules;
     const spec: WorldSpec = { kind: 'map', mapText: s.text }, mine = ++gen, t0 = performance.now();
     progress.textContent = `0 / ${n} games`; run.disabled = true; cancel.hidden = false;
-    const b = runBatch(makeWorker, workers(), { kind: 'fair', text, rules, rounds, world: spec }, Array.from({ length: n }, (_, k) => ({ seed: 1 + k })), (d) => { if (mine === gen) progress.textContent = `${d} / ${n} games`; });
+    const b = runBatch(makeWorker, defaultWorkers(), { kind: 'fair', text, rules, rounds, world: spec }, Array.from({ length: n }, (_, k) => ({ seed: 1 + k })), (d) => { if (mine === gen) progress.textContent = `${d} / ${n} games`; });
     batch = b;
     try {
       const foods = (await b.done).map((o) => o.food);
