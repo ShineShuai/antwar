@@ -23,7 +23,7 @@ the same two tests on every run with `idle()`, with or without jitter.
 | file | covers |
 |---|---|
 | `maps.test.mjs` | strokes with the point mirror and tiles, the live checks, undo/redo, generators and their errors, library, import, hand-off to the workshop |
-| `workshop-world.test.mjs` | the example-world picker follows the map, brains kept across colony counts, the Rules choice, the saved project, "Chart this match" |
+| `workshop-world.test.mjs` | the example-world picker follows the map, brains kept across colony counts, the Rules choice, the saved project, "Chart this match" (one game and the mean of several with a band) |
 | `workshop-replay.test.mjs` | play, pause, step, seek, keys, following an ant, the share link (loaded verified in a fresh page), heat map, debugger |
 | `host.test.mjs` | the waiting itself: `idle()` waits for late messages and short timers, refuses a page that never settles, jitter keeps a Worker's message order |
 | `workshop-project.test.mjs` | Export project (the Blob is caught: jsdom makes no download), Import project: the editors, seed, Rules, map, versions merged, the brains replaced kept, bad files refused, the round trip |

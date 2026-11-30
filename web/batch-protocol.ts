@@ -12,8 +12,8 @@ export type BatchSetup =
   | { kind: 'fair'; text: string; rules: RulesId; rounds: number; world: WorldSpec }
   /** 'league': n brains in n colonies, rotating round the hills (src/league.ts); a task is (world seed, rotation). */
   | { kind: 'league'; texts: string[]; rules: RulesId; rounds: number; world: LeagueWorld }
-  /** 'series': one game sampled every `every` rounds (src/series.ts); the task is its seed; no `mapText` = the contest world of the seed. */
-  | { kind: 'series'; texts: string[]; rules: RulesId; rounds: number; every: number; mapText?: string };
+  /** 'series': one game sampled every `every` rounds (src/series.ts); the task is its seed; no `mapText` or `world` = the contest world of the seed; `world` (the same as a fairness run's) gives a new world from every seed, or one given map. */
+  | { kind: 'series'; texts: string[]; rules: RulesId; rounds: number; every: number; mapText?: string; world?: WorldSpec };
 /** A fairness game is its seed: the world (unless fixed) and the simulator RNG both come from it. */
 export interface FairTask { seed: number }
 /** The nest food of each colony ('fair'), or of each hill ('league'). */
