@@ -34,7 +34,9 @@
   .bad::before { content: "\2717 "; color: var(--err); } .info::before { content: "\00b7 "; color: var(--mut); }
   details { color: var(--mut); font-size: 13px; }
   ul.obj { padding-left: 1.1em; margin: 4px 0; display: grid; gap: 4px; }
-  ul.lib { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 2px; }
+  ul.lib { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 4px; }
+  ul.lib li { display: flex; align-items: center; gap: 4px; }
+  canvas.thumb { image-rendering: pixelated; border: 1px solid var(--line); flex: none; }
 </style>
 <nav id="nav"></nav>
 <h1>Tinyminds map designer</h1>

@@ -4,6 +4,8 @@ import { CLASSIC_WORLD, isSymmetric } from '../src/core/gen.ts';
 import { History, MAX_FOOD, addBorder, checks, copyDoc, docFromText, generate, mapOf, mirrorHalf, mirrorMismatch, newDoc, paint, resizeDoc, shiftFor, sizeOfShift, textOf } from './mapedit.ts';
 import type { Brush, Doc, Symmetry, Tool } from './mapedit.ts';
 import { deleteMap, readLibrary, saveMap } from './maplib.ts';
+import { describeMap, drawThumb, thumbnail } from './mapthumb.ts';
+import { parseMap } from '../src/core/map.ts';
 import { mountMapFairness } from './mapfair.ts';
 import { mountNav } from './nav.ts';
 import { paletteFor } from './colonies.ts';
@@ -168,6 +170,11 @@ function drawLibrary(): void {
   for (const m of readLibrary(localStorage)) {
     const li = document.createElement('li'), load = document.createElement('button'), del = document.createElement('button');
     load.textContent = m.name; load.title = 'load'; del.textContent = '\u00d7'; del.title = 'delete';
+    try { // a picture of the map (a text that does not parse has none, and loading it says why)
+      const parsed = parseMap(m.text), canvas = document.createElement('canvas');
+      canvas.className = 'thumb'; canvas.title = describeMap(parsed); load.title = `load: ${describeMap(parsed)}`;
+      drawThumb(canvas, thumbnail(parsed), paletteFor(26, dark())); li.append(canvas, ' ');
+    } catch { /* no picture */ }
     load.onclick = () => { try { replace(docFromText(m.text), `Loaded ${m.name}.`); } catch (e) { msg(e instanceof Error ? e.message : String(e), true); } };
     del.onclick = () => { deleteMap(localStorage, m.name); drawLibrary(); };
     li.append(load, ' ', del); ul.append(li);
