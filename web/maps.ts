@@ -1,7 +1,7 @@
 // The Maps page: draw a world with brushes and symmetry, see what is wrong with it as you draw, generate one, keep a library, and take the map to the
 // workshop or the Arena. The model and the checks are web/mapedit.ts; this file draws it and turns pointer events into strokes.
-import { CLASSIC_WORLD } from '../src/core/gen.ts';
-import { History, MAX_FOOD, addBorder, checks, copyDoc, docFromText, generate, mirrorHalf, mirrorMismatch, newDoc, paint, shiftFor, sizeOfShift, textOf } from './mapedit.ts';
+import { CLASSIC_WORLD, isSymmetric } from '../src/core/gen.ts';
+import { History, MAX_FOOD, addBorder, checks, copyDoc, docFromText, generate, mapOf, mirrorHalf, mirrorMismatch, newDoc, paint, resizeDoc, shiftFor, sizeOfShift, textOf } from './mapedit.ts';
 import type { Brush, Doc, Symmetry, Tool } from './mapedit.ts';
 import { deleteMap, readLibrary, saveMap } from './maplib.ts';
 import { mountMapFairness } from './mapfair.ts';
@@ -118,6 +118,17 @@ $('redo').onclick = () => { const d = history.redo(doc); if (d) show(d); };
 $('border').onclick = () => { history.push(doc); const ch = addBorder(doc); if (ch.length === 0) { msg('The map has a rock border already.'); return; } ch.forEach(drawCell); refresh(); msg('A rock border was added.'); };
 $('newdoc').onclick = () => {
   try { replace(newDoc(Number($<HTMLInputElement>('nW').value), Number($<HTMLInputElement>('nH').value)), 'A new empty map.'); } catch (e) { msg(e instanceof Error ? e.message : String(e), true); }
+};
+/** Resizes the map to the size in the New boxes, keeping the top left or the centre (undoable). */
+$('resize').onclick = () => {
+  try {
+    const W = Number($<HTMLInputElement>('nW').value), H = Number($<HTMLInputElement>('nH').value), anchor = $<HTMLSelectElement>('anchor').value === 'center' ? 'center' : 'tl';
+    const wasSymmetric = isSymmetric(mapOf(doc)), r = resizeDoc(doc, W, H, anchor);
+    if (!r) { msg(`The map is ${W} x ${H} already.`); return; }
+    const { hill, food, rock } = r.lost, lostText = hill + food + rock > 0 ? ` Cropped: ${[hill ? `${hill} hill cells` : '', food ? `${food} food` : '', rock ? `${rock} rock cells` : ''].filter(Boolean).join(', ')} (Undo brings them back).` : '';
+    if (sym.mode === 'shift') { $<HTMLSelectElement>('symmode').value = 'none'; setSymmetry(); } // the tiles no longer fit the size
+    replace(r.doc, `Resized to ${W} x ${H}, keeping ${anchor === 'tl' ? 'the top left' : 'the centre'}.${lostText}${wasSymmetric && !isSymmetric(mapOf(r.doc)) ? ' The point mirror no longer holds (Mirror top or bottom half makes it hold again).' : ''}`);
+  } catch (e) { msg(e instanceof Error ? e.message : String(e), true); }
 };
 $('rand').onclick = () => { $<HTMLInputElement>('seed').value = String(crypto.getRandomValues(new Uint32Array(1))[0] & 0x3fffffff); };
 $('gen').onclick = () => {

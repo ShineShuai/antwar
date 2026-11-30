@@ -170,3 +170,51 @@ test('Measure: needs a playable map of two colonies; a stroke during a run cance
   strokeAt(q, 40, 40); assert.equal(run.disabled, false, 'the run was cancelled by the change'); assert.equal(result.textContent, '');
   await q.idle(); assert.equal(result.textContent, '', 'and no result arrives late');
 }));
+
+// ---------- resize
+test('Resize: keeps what fits (top left or centre), says what was cropped, undo brings it back', () => fresh(async (q) => {
+  q.set(q.$('symmode'), 'none'); q.$('nW').value = '24'; q.$('nH').value = '20'; q.$('newdoc').click();
+  const at = (x, y) => viewer.center(viewer.layout(24, 20, Math.max(3, Math.min(14, Math.floor(760 / 25)))), x, y);
+  const stroke = (x, y) => { const c = at(x, y); for (const t of ['pointerdown', 'pointerup']) q.$('board').dispatchEvent(new q.w.MouseEvent(t, { clientX: c[0], clientY: c[1], button: 0, buttons: 1, bubbles: true })); };
+  const tool = (name) => [...q.$('toolrow').querySelectorAll('button')].find((b) => b.textContent === name).click();
+  tool('Hill'); q.set(q.$('radius'), '1'); stroke(5, 4); tool('Rock'); q.set(q.$('radius'), '0'); stroke(10, 6); tool('Food'); q.$('foodamt').value = '4'; stroke(8, 10);
+  const draft = () => map.parseMap(q.w.localStorage.getItem(KEYS.draft)), cells = (m) => m.hill.filter((h) => h === 0).length;
+  const size = (w, h) => { q.$('nW').value = String(w); q.$('nH').value = String(h); };
+  // grow, keeping the top left: the cells stay where they are
+  size(30, 24); q.set(q.$('anchor'), 'tl'); q.$('resize').click();
+  assert.equal(q.$('msg').textContent, 'Resized to 30 x 24, keeping the top left.');
+  assert.ok(checksOf(q).some((c) => /^info: 30 x 24 cells \(720\)/.test(c)));
+  let m = draft(); assert.deepEqual([m.W, m.H, cells(m), m.hill[4 * 30 + 5], m.rock[6 * 30 + 10], m.food[10 * 30 + 8]], [30, 24, 7, 0, 1, 4]);
+  q.$('undo').click(); m = draft(); assert.deepEqual([m.W, m.H], [24, 20]); assert.ok(checksOf(q).some((c) => /^info: 24 x 20 cells/.test(c)));
+  // grow, keeping the centre: 16 more columns move it 8 right, 12 more rows move it 6 down (an even number: the rows alternate)
+  size(40, 32); q.set(q.$('anchor'), 'center'); q.$('resize').click();
+  assert.equal(q.$('msg').textContent, 'Resized to 40 x 32, keeping the centre.');
+  m = draft(); assert.deepEqual([m.W, m.H, cells(m), m.hill[(4 + 6) * 40 + 5 + 8], m.rock[(6 + 6) * 40 + 10 + 8]], [40, 32, 7, 0, 1]);
+  q.$('undo').click();
+  // crop: what is outside is lost, and said
+  size(8, 6); q.set(q.$('anchor'), 'tl'); q.$('resize').click();
+  assert.equal(q.$('msg').textContent, 'Resized to 8 x 6, keeping the top left. Cropped: 4 food, 1 rock cells (Undo brings them back).');
+  m = draft(); assert.deepEqual([m.W, m.H, cells(m), m.food.reduce((a, f) => a + f, 0)], [8, 6, 7, 0]);
+  q.$('undo').click(); m = draft(); assert.equal(m.food[10 * 24 + 8], 4, 'undo brings the food back');
+  // a hill cut by the edge: the lost hill cells are counted
+  size(6, 4); q.$('resize').click();
+  const lostHill = Number(/Cropped: (\d+) hill cells, 4 food, 1 rock cells/.exec(q.$('msg').textContent)?.[1]);
+  assert.ok(lostHill > 0 && lostHill < 7, q.$('msg').textContent); assert.equal(cells(draft()), 7 - lostHill, 'the number said is the number lost');
+  q.$('undo').click(); assert.equal(cells(draft()), 7);
+  // the refusals leave the map as it is
+  size(24, 20); q.$('resize').click(); assert.equal(q.$('msg').textContent, 'The map is 24 x 20 already.');
+  size(30, 25); q.$('resize').click(); assert.equal(q.$('msg').className, 'note err'); assert.match(q.$('msg').textContent, /height must be even/);
+  size(2, 20); q.$('resize').click(); assert.match(q.$('msg').textContent, /3 to 200 cells a side/);
+  assert.deepEqual([draft().W, draft().H], [24, 20]);
+}));
+
+test('Resize: a point-mirror map is told it no longer holds; tiles are switched off; the board is drawn again', () => fresh(async (q) => {
+  assert.ok(checksOf(q).some((c) => /^ok: point-mirror symmetric/.test(c)));
+  const ops = q.w.__ops; q.$('nW').value = '100'; q.$('nH').value = '96'; q.set(q.$('anchor'), 'tl'); q.$('resize').click();
+  assert.match(q.$('msg').textContent, /^Resized to 100 x 96, keeping the top left\. Cropped: .*\. The point mirror no longer holds \(Mirror top or bottom half makes it hold again\)\.$/);
+  assert.ok(checksOf(q).some((c) => /^info: not point-mirror symmetric/.test(c))); assert.ok(q.w.__ops > ops);
+  q.$('mirfirst').click(); assert.ok(checksOf(q).some((c) => /^ok: point-mirror symmetric/.test(c)), 'the half mirror makes it hold again');
+  q.set(q.$('symmode'), 'shift'); q.set(q.$('symn'), '3'); assert.equal(q.$('symmode').value, 'shift');
+  q.$('nW').value = '60'; q.$('nH').value = '150'; q.$('resize').click();
+  assert.equal(q.$('symmode').value, 'none', 'the tiles no longer fit the size'); assert.equal(q.$('symnbox').hidden, true);
+}));

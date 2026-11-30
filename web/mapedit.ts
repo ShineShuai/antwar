@@ -26,6 +26,26 @@ export function docFromText(text: string): Doc {
   if (lines.length < 3 || !/^\d+$/.test(lines[0].trim()) || !/^\d+$/.test(lines[1].trim())) throw new RangeError('this is not a world file: the first two lines are the width and the height, then one line per row');
   return docOf(parseMap(text));
 }
+export type Anchor = 'tl' | 'center';
+export interface Resized { doc: Doc; /** where the old map's top-left cell went */ dx: number; dy: number; /** what did not fit: hill cells, food (units) and rock cells */ lost: { hill: number; food: number; rock: number } }
+
+/** The document on a W x H world, keeping what fits: with `tl` every cell stays at its place, with `center` the old map moves to the middle. The offset down is
+ * always even: the rows alternate by half a cell, so an odd shift would change which cells are neighbours and bend every shape. The world wraps, so cells
+ * on the old edges, which were neighbours across the edge, are not after growing; the new cells are empty. Null when the size is the same already; a RangeError
+ * for a size a world cannot have (the same rules as `newDoc`). */
+export function resizeDoc(d: Doc, W: number, H: number, anchor: Anchor): Resized | null {
+  const out = newDoc(W, H);
+  if (W === d.W && H === d.H) return null;
+  const dx = anchor === 'center' ? Math.trunc((W - d.W) / 2) : 0, dy = anchor === 'center' ? 2 * Math.trunc((H - d.H) / 4) : 0, lost = { hill: 0, food: 0, rock: 0 };
+  for (let y = 0; y < d.H; y++) for (let x = 0; x < d.W; x++) {
+    const p = y * d.W + x, nx = x + dx, ny = y + dy;
+    if (nx < 0 || ny < 0 || nx >= W || ny >= H) { if (d.hill[p] >= 0) lost.hill++; lost.food += d.food[p]; lost.rock += d.rock[p]; continue; }
+    const q = ny * W + nx;
+    out.rock[q] = d.rock[p]; out.food[q] = d.food[p]; out.hill[q] = d.hill[p];
+  }
+  return { doc: out, dx, dy, lost };
+}
+
 export const copyDoc = (d: Doc): Doc => ({ W: d.W, H: d.H, rock: d.rock.slice(), food: d.food.slice(), hill: d.hill.slice() });
 
 // ---------- symmetry

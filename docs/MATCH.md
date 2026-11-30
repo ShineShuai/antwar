@@ -348,6 +348,11 @@ raiding (a big hill has more cells to rob), and against a brain that is built fo
   rocks and their size, food blobs and cell amount); a generated map arrives with the matching symmetry on, so you can go on editing it.
 * **Files:** import and export `.world` (the contest's text format), copy the text, and a **library** of named maps in the browser (50
   maps, 128 KiB each). The drawing itself is kept in the browser too, and comes back when you open the page.
+* **Resize:** the *Resize* button gives the map the size in the New boxes (3 to 200 cells a side, an even height), keeping what fits: the top left stays where it is,
+  or the centre (the map moves to the middle by an **even** number of rows, because the rows alternate by half a cell and an odd shift would change which cells are
+  neighbours and bend every shape). What is cropped is lost and counted in the message (hill cells, food, rock; Undo brings it back); new cells are empty. The world
+  wraps, so after growing, cells on the old edges are no longer neighbours across the edge. The point mirror does not survive (the message says so; *Mirror top or
+  bottom half* makes it hold again) and tiles are switched off (their size is the map's).
 * **Mirror a half** (two colonies): *Mirror top half* and *Mirror bottom half* make a map point-symmetric by copying one half onto the other,
   turned half a turn (hill A becomes hill B there); the half you keep must have a hill, and only hills A and B are allowed. A hill that
   lies across the middle row is cut there and completed from the other half. It is undoable. The mirror check counts the cells that
@@ -360,7 +365,7 @@ raiding (a big hill has more cells to rob), and against a brain that is built fo
   go there; the Arena's Fairness tab measures a map and a brain together.
 
 Decided: unequal hills stay a warning (a handicap map can be intended), not an error. Open decision: the editor keeps wrapped maps and offers the border as a button; the contest generator's worlds (the workshop's default) have one.
-Not yet: the map thumbnails in the library, resizing a map; the fairness test only handles two colonies.
+Not yet: the map thumbnails in the library; the fairness test only handles two colonies.
 
 Not yet in the Arena: a league with more brains than colonies, a chart averaged over several games, a sweep of two sliders, a
 sweep of the role mix.

@@ -1,9 +1,10 @@
 // The map designer's model (web/mapedit.ts): brushes and symmetry, undo, generators, and the checks.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { disk, step } from '../src/core/hex.ts';
 import { CLASSIC_WORLD, generateFairWorld, generateWorld, isShiftSymmetric, isSymmetric, SYMMETRIC_WORLD } from '../src/core/gen.ts';
 import { formatMap, parseMap } from '../src/core/map.ts';
-import { History, addBorder, brushCells, checks, copies, docFromText, docOf, generate, hasBorder, mapOf, mirrorHalf, mirrorMismatch, nearestFood, newDoc, paint, shiftFor, sizeOfShift, textOf } from '../web/mapedit.ts';
+import { History, addBorder, brushCells, checks, copies, docFromText, docOf, generate, hasBorder, mapOf, mirrorHalf, mirrorMismatch, nearestFood, newDoc, paint, resizeDoc, shiftFor, sizeOfShift, textOf } from '../web/mapedit.ts';
 import type { Brush, Doc, Symmetry } from '../web/mapedit.ts';
 
 const NONE: Symmetry = { mode: 'none' };
@@ -183,4 +184,55 @@ test('checks: an asymmetric two-colony map says how many cells differ from their
   assert.equal(mirror?.level, 'info'); assert.match(mirror?.text ?? '', /^not point-mirror symmetric: \d+ of 10000 cells differ from their twin/);
   assert.equal(checks(d).find((c) => c.id === 'mirror')?.text.includes(String((mirrorMismatch(d) as number[]).length)), true);
   mirrorHalf(d, 'first'); assert.equal(checks(d).find((c) => c.id === 'mirror')?.text, 'point-mirror symmetric (rock, food, hills)');
+});
+
+// ---------- resizing
+const busy = (d: Doc, x: number, y: number): boolean => { const p = y * d.W + x; return d.rock[p] === 1 || d.food[p] > 0 || d.hill[p] >= 0; };
+/** Every occupied cell away from the edges has the same occupied neighbours in the new map at the moved place: the hex shapes were not bent. */
+function shapesKept(a: Doc, b: Doc, dx: number, dy: number): boolean {
+  for (let y = 1; y < a.H - 1; y++) for (let x = 1; x < a.W - 1; x++) {
+    if (!busy(a, x, y)) continue;
+    for (let dir = 0; dir < 6; dir++) {
+      const [nx, ny] = step(x, y, dir), [mx, my] = step(x + dx, y + dy, dir);
+      if (busy(a, nx, ny) !== busy(b, mx, my)) return false;
+    }
+  }
+  return true;
+}
+const sample = (): Doc => {
+  const d = newDoc(24, 20);
+  for (const [x, y] of disk(8, 6, 2)) d.hill[y * 24 + x] = 0;
+  for (const [x, y] of disk(15, 13, 2)) d.hill[y * 24 + x] = 1;
+  d.food[at(d, 12, 9)] = 7; d.food[at(d, 11, 10)] = 3; d.rock[at(d, 5, 12)] = 1; d.rock[at(d, 6, 12)] = 1; d.rock[at(d, 18, 4)] = 1;
+  return d;
+};
+
+test('resizeDoc: growing keeps every cell at its place (top left) or moves the map to the middle by an even number of rows; the shapes are not bent', () => {
+  const d = sample(), tl = resizeDoc(d, 30, 24, 'tl'), mid = resizeDoc(d, 30, 26, 'center');
+  assert.ok(tl && mid);
+  assert.deepEqual([tl.doc.W, tl.doc.H, tl.dx, tl.dy, tl.lost], [30, 24, 0, 0, { hill: 0, food: 0, rock: 0 }]);
+  for (const [x, y] of [[8, 6], [15, 13], [12, 9], [5, 12]]) assert.deepEqual([tl.doc.hill[y * 30 + x], tl.doc.food[y * 30 + x], tl.doc.rock[y * 30 + x]], [d.hill[y * 24 + x], d.food[y * 24 + x], d.rock[y * 24 + x]], `cell ${x},${y}`);
+  assert.equal(tl.doc.hill.filter((h) => h >= 0).length, 2 * 19, 'both hills whole'); assert.equal(tl.doc.food.reduce((a, f) => a + f, 0), 10); assert.equal(tl.doc.hill[at(tl.doc, 20, 20)], -1, 'the new cells are empty');
+  assert.deepEqual([mid.dx, mid.dy], [3, 2], '6 more columns: 3; 6 more rows: 3 is odd, so 2'); assert.equal(mid.doc.hill[(6 + 2) * 30 + 8 + 3], 0);
+  assert.ok(shapesKept(d, tl.doc, 0, 0)); assert.ok(shapesKept(d, mid.doc, mid.dx, mid.dy));
+  // an odd shift would bend them: the test sees it
+  const odd = newDoc(30, 26); for (let y = 0; y < 20; y++) for (let x = 0; x < 24; x++) { const p = y * 24 + x, q = (y + 1) * 30 + x + 3; odd.rock[q] = d.rock[p]; odd.food[q] = d.food[p]; odd.hill[q] = d.hill[p]; }
+  assert.equal(shapesKept(d, odd, 3, 1), false, 'a shift by one row is not a resize');
+});
+
+test('resizeDoc: cropping loses what is outside and says how much; the centre crop is by an even number of rows too', () => {
+  const d = sample(), small = resizeDoc(d, 14, 10, 'tl');
+  assert.ok(small); assert.deepEqual(small.lost, { hill: 19, food: 3, rock: 3 }, 'outside 14 x 10: hill B (around 15,13), the food of 3 at 11,10, the rocks at 5,12 6,12 and 18,4; hill A and the food of 7 stay');
+  assert.deepEqual([small.doc.W, small.doc.H, small.doc.hill.filter((h) => h === 0).length], [14, 10, 19]);
+  const c = resizeDoc(d, 16, 12, 'center');
+  assert.ok(c); assert.deepEqual([c.dx, c.dy], [-4, -4], '8 fewer rows: -4, even'); assert.equal(c.doc.hill[(6 - 4) * 16 + 8 - 4], 0);
+  assert.ok(shapesKept(d, c.doc, c.dx, c.dy));
+  const food = resizeDoc(d, 24, 8, 'tl'); assert.equal(food?.lost.food, 10, 'food is counted in units: 7 + 3');
+});
+
+test('resizeDoc: the same size is nothing to do; a size a world cannot have is refused as newDoc refuses it; the map is not changed', () => {
+  const d = sample(), before = textOf(d);
+  assert.equal(resizeDoc(d, 24, 20, 'tl'), null); assert.equal(resizeDoc(d, 24, 20, 'center'), null);
+  for (const [W, H] of [[30, 25], [2, 20], [24, 2], [201, 20], [300, 300], [1.5, 20], [NaN, 20]]) assert.throws(() => resizeDoc(d, W, H, 'tl'), RangeError, `${W} x ${H}`);
+  assert.equal(textOf(d), before);
 });
